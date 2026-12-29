@@ -163,6 +163,14 @@ jobs:
           load: true
           push: false
 
+      - name: Test container
+        uses: ./.github/actions/container-test
+        with:
+          image: ${{ github.event_name == 'pull_request' && steps.meta.outputs.tags || format('{0}@{1}', steps.image_name_lower.outputs.full_image_name_lower, steps.prebuild.outputs.digest) }}
+          platform: ${{ matrix.arch.platform }}
+          container-name: ${{ env.CONTAINER_NAME }}
+          pull-request: ${{ github.event_name == 'pull_request' }}
+
       - name: Export digests
         if: ${{ github.event_name != 'pull_request' }}
         run: |
